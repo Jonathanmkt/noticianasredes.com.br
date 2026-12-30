@@ -12,6 +12,8 @@
   const mostrar = (no, sim) => { if (no) no.style.display = sim ? '' : 'none'; };
   const titulo = (no, m) => no.replaceChildren(el('a', { href: endereco(m), textContent: m.titulo, onclick: (e) => { if (previa) e.preventDefault(); } }));
   const clicar = (no, m) => { no.style.cursor = 'pointer'; no.onclick = (e) => { if (!previa && !e.target.closest('a,button')) location.href = endereco(m); }; };
+  /** Vídeo abre por cima da capa e já toca; com Ctrl ou sem o arquivo, segue para a página dele. */
+  const verVideo = (no, m, lista) => no.addEventListener('click', (e) => { if (!previa && !e.ctrlKey && !e.metaKey && !e.shiftKey && window.abrirVideo?.(lista, m.slug)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   const foto = (caixa, m) => { $('img', caixa)?.remove(); const i = imagem(m.foto); if (i) caixa.prepend(i); };
 
   function preencher(capa) {
@@ -50,7 +52,7 @@
       titulo($('h2', caixaVid), vid);
       $('p', caixaVid).textContent = vid.linha ?? '';
       $('.play', caixaVid).textContent = `▶ Assistir${vid.extras?.duracao ? ` · ${vid.extras.duracao}` : ''}`;
-      clicar(caixaVid, vid);
+      verVideo(caixaVid, vid, b('video')); clicar(caixaVid, vid);
     }
 
     mostrar($('.curtos'), b('videos_curtos').length);
@@ -58,7 +60,7 @@
       const a = modelos.curto.cloneNode(true);
       foto(a, m); titulo($('h3', a), m);
       $('em', a).textContent = m.extras?.duracao ?? ''; mostrar($('em', a), m.extras?.duracao);
-      clicar(a, m); return a;
+      verVideo(a, m, b('videos_curtos')); clicar(a, m); return a;
     }));
 
     preencherDebate(b('debate')[0]);

@@ -81,7 +81,7 @@ async function arrumar() {
 
 // ---------- Respostas ----------
 const TIPOS = { css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime' };
-const ARQUIVOS = new Set(['estilo.css', 'pagina.css', 'capa.js', 'dados.js', 'indicadores.js', 'partilha.js', 'debate.js', 'icone.png', 'marca-idealis.png', 'marca-nnr.png', 'previa.jpg']);
+const ARQUIVOS = new Set(['estilo.css', 'pagina.css', 'capa.js', 'dados.js', 'indicadores.js', 'partilha.js', 'debate.js', 'videos.js', 'icone.png', 'marca-idealis.png', 'marca-nnr.png', 'previa.jpg']);
 const ANO = 'public, max-age=31536000, immutable';
 function responder(q, r, status, corpo, tipo, extra = {}) {
   r.writeHead(status, { 'Content-Type': tipo, 'Content-Length': Buffer.byteLength(corpo), 'Cache-Control': 'public, max-age=30', ...extra });
@@ -167,6 +167,16 @@ async function votar(q, r, slug) {
   return placar ? responder(q, r, 200, JSON.stringify(placar), 'application/json', { 'Cache-Control': 'no-store' }) : nao(404);
 }
 
+/** O endereço do arquivo de cada vídeo da capa, para tocar sem sair dela. Sem ele, o clique abre a página do vídeo. */
+async function comFilmes(capa) {
+  const completar = (itens = []) => Promise.all(itens.map(async (m) => {
+    const url = (await ler('materia_publica', { p_slug: m.slug }, 15).catch(() => null))?.video;
+    return url?.startsWith(VIDEOS) ? { ...m, filme: `/video/${url.slice(VIDEOS.length)}` } : m;
+  }));
+  const [video, videos_curtos] = await Promise.all([completar(capa.video), completar(capa.videos_curtos)]);
+  return { ...capa, video, videos_curtos };
+}
+
 // ---------- Rotas ----------
 let modeloDaCapa = await readFile(join(RAIZ, 'index.html'), 'utf8');
 async function atender(q, r) {
@@ -201,7 +211,7 @@ async function atender(q, r) {
   }
   const p = await publicadas();
   if (u.pathname === '/') {
-    const capa = await ler('capa_publica');
+    const capa = await comFilmes(await ler('capa_publica'));
     // Na prévia do painel a capa chega por mensagem; o resto da página é igual.
     return html(q, r, pg.capa(modeloDaCapa, capa, p, FOTOS));
   }

@@ -73,7 +73,7 @@ services:
         - traefik.http.middlewares.portal-sem-www.redirectregex.regex=^https://www\.noticianasredes\.com\.br/(.*)
         - traefik.http.middlewares.portal-sem-www.redirectregex.replacement=https://noticianasredes.com.br/$${1}
         - traefik.http.middlewares.portal-sem-www.redirectregex.permanent=true
-        - traefik.http.middlewares.portal-gzip.compress=true
+        - traefik.http.middlewares.portal-gzip.compress.excludedcontenttypes=video/mp4,video/webm,video/quicktime
         - traefik.http.services.portal.loadbalancer.server.port=8080
         - traefik.http.services.portal.loadbalancer.passHostHeader=true
 
