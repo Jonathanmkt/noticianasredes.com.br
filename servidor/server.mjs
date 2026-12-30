@@ -28,7 +28,7 @@ async function chamar(funcao, corpo = {}) {
 /** Guarda por alguns segundos; se o banco falhar, serve o último que deu certo. */
 async function ler(funcao, corpo = {}, segundos = 20) {
   // A capa e as listas ficam à parte: endereço inventado por robô não as empurra para fora.
-  const onde = funcao === 'materia_publica' || funcao === 'portal_busca' ? guardados : fixos;
+  const onde = funcao === 'materia_publica' || funcao === 'portal_busca' || funcao === 'debate_placar' ? guardados : fixos;
   const chave = funcao + JSON.stringify(corpo), g = onde.get(chave);
   if (g && Date.now() < g.ate) return g.valor;
   if (g?.indo) return g.indo;
@@ -81,7 +81,7 @@ async function arrumar() {
 
 // ---------- Respostas ----------
 const TIPOS = { css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime' };
-const ARQUIVOS = new Set(['estilo.css', 'pagina.css', 'capa.js', 'dados.js', 'indicadores.js', 'partilha.js', 'icone.png', 'marca-idealis.png', 'marca-nnr.png', 'previa.jpg']);
+const ARQUIVOS = new Set(['estilo.css', 'pagina.css', 'capa.js', 'dados.js', 'indicadores.js', 'partilha.js', 'debate.js', 'icone.png', 'marca-idealis.png', 'marca-nnr.png', 'previa.jpg']);
 const ANO = 'public, max-age=31536000, immutable';
 function responder(q, r, status, corpo, tipo, extra = {}) {
   r.writeHead(status, { 'Content-Type': tipo, 'Content-Length': Buffer.byteLength(corpo), 'Cache-Control': 'public, max-age=30', ...extra });
@@ -140,12 +140,43 @@ async function contar(q, r) {
   await chamar('registrar_leitura', { p_chave: SEGREDO_PORTAL, p_slug: d.slug, p_canal: canal(String(d.de ?? ''), String(d.utm ?? '')) }).catch((e) => console.error('Leitura:', e.message));
 }
 
+// ---------- Voto ----------
+const votos = new Map(), TETO_DO_DEBATE = 5000; // votos por hora no mesmo debate: segura script que troca de endereço
+/** Só robô inequívoco: a lista da leitura também pega navegador de gente (o do Telegram, celular da marca Cubot). */
+const ROBO_NO_VOTO = /crawl|spider|slurp|headless|curl|wget|python|facebookexternalhit|\bbot\b|googlebot|bingbot/i;
+/** Em IPv6, uma casa inteira tem um bloco /64: vale o bloco, não o aparelho. */
+const casaDe = (ip) => { if (!ip.includes(':') || ip.includes('.')) return ip; const [a, b = ''] = ip.split('::'), i = a ? a.split(':') : [], f = b ? b.split(':') : []; return [...i, ...Array(ip.includes('::') ? Math.max(0, 8 - i.length - f.length) : 0).fill('0'), ...f].slice(0, 4).map((x) => x.replace(/^0+(?=.)/, '').toLowerCase()).join(':'); };
+/** Um voto por navegador (quem lembra é ele) e, de cada endereço de internet, até 12 por dia no mesmo debate: casa e operadora dividem endereço. */
+async function votar(q, r, slug) {
+  let corpo = '';
+  for await (const p of q) if (corpo.length <= 200) corpo += p;
+  const nao = (s) => responder(q, r, s, '{}', 'application/json', { 'Cache-Control': 'no-store' });
+  let d; try { d = JSON.parse(corpo); } catch { return nao(400); }
+  if (typeof d?.a_favor !== 'boolean') return nao(400);
+  if (!SEGREDO_PORTAL || q.headers.origin !== SITE || ROBO_NO_VOTO.test(q.headers['user-agent'] ?? 'bot')) return nao(403);
+  const ip = String(q.headers['cf-connecting-ip'] ?? q.headers['x-forwarded-for'] ?? q.socket.remoteAddress ?? '');
+  const quem = hash(`${casaDe(ip)}|${slug}|${Math.floor(Date.now() / 864e5)}`), todos = `${slug}|${Math.floor(Date.now() / 36e5)}`;
+  if ((votos.get(quem) ?? 0) >= 12 || (votos.get(todos) ?? 0) >= TETO_DO_DEBATE) return nao(429);
+  const somar = (n) => [quem, todos].forEach((c) => { const v = (votos.get(c) ?? 0) + n; if (v > 0) votos.set(c, v); else votos.delete(c); });
+  // Conta antes, para pedidos simultâneos não passarem do limite; debate que não existe ou falha do banco devolve.
+  somar(1);
+  const placar = await chamar('registrar_voto', { p_chave: SEGREDO_PORTAL, p_slug: slug, p_a_favor: d.a_favor }).catch((erro) => { somar(-1); throw erro; });
+  if (!placar) somar(-1);
+  else guardados.set('debate_placar' + JSON.stringify({ p_slug: slug }), { valor: placar, ate: Date.now() + 5000 });
+  if (votos.size > 100_000) for (const c of [...votos.keys()].slice(0, 20_000)) votos.delete(c);
+  return placar ? responder(q, r, 200, JSON.stringify(placar), 'application/json', { 'Cache-Control': 'no-store' }) : nao(404);
+}
+
 // ---------- Rotas ----------
 let modeloDaCapa = await readFile(join(RAIZ, 'index.html'), 'utf8');
 async function atender(q, r) {
   const u = new URL(q.url, 'http://x'), partes = u.pathname.split('/').slice(1).map((p) => { try { return decodeURIComponent(p); } catch { return '\0'; } });
   const [a, b] = partes;
   if (q.method === 'POST' && u.pathname === '/l') return contar(q, r);
+  if (a === 'voto' && partes.length === 2 && /^[a-z0-9-]{1,140}$/.test(b)) {
+    if (q.method === 'POST') return votar(q, r, b);
+    if (q.method === 'GET') { const p = await ler('debate_placar', { p_slug: b }, 5); return responder(q, r, p ? 200 : 404, JSON.stringify(p ?? {}), 'application/json', { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }); }
+  }
   if (!['GET', 'HEAD'].includes(q.method)) { r.writeHead(405, { Allow: 'GET, HEAD' }); return r.end(); }
   if (u.pathname === '/saude') return responder(q, r, 200, 'ok', 'text/plain', { 'Cache-Control': 'no-store' });
   if (partes.length === 1 && ARQUIVOS.has(a)) return arquivo(q, r, join(RAIZ, a), TIPOS[a.split('.').pop()], 'public, max-age=300');

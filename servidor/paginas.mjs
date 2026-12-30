@@ -9,7 +9,14 @@ const data = (d) => new Date(d).toLocaleString('pt-BR', { dateStyle: 'long', tim
 const curta = (d) => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
 const noTamanho = (url, largura, fotos) => (url?.startsWith(fotos) ? `/foto/${largura}/${url.slice(fotos.length)}` : /^https:\/\//.test(url ?? '') ? url : null);
 
-const MENU = `<nav><div class="w">${['POL', 'BRA', 'ECO', 'MUN', 'ESP', 'TEC', 'CUL', 'SAU'].map((s) => `<a href="/editoria/${ENDERECOS[s]}">${EDITORIAS[s]}</a>`).join('')}<a class="fim" href="/busca">Buscar</a></div></nav>`;
+const BOTAO_MENU = '<button type="button" class="abre-menu" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="linhas" d="M4 7h16M4 12h16M4 17h16"/><path class="xis" d="M6 6l12 12M18 6L6 18"/></svg></button>';
+// No celular o menu abre por cima da pagina, logo abaixo do cabecalho; no computador e a barra azul de sempre.
+const ABRE_MENU = `<script>(()=>{const b=document.querySelector('.abre-menu'),n=document.getElementById('menu'),r=document.documentElement;
+const muda=a=>{if(a)n.style.setProperty('--topo',b.closest('header').getBoundingClientRect().bottom+'px');r.classList.toggle('menu-aberto',a);b.setAttribute('aria-expanded',a)};
+b.onclick=()=>muda(!r.classList.contains('menu-aberto'));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&r.classList.contains('menu-aberto')){muda(false);b.focus()}});
+addEventListener('pageshow',()=>muda(false));matchMedia('(min-width:961px)').addEventListener('change',()=>muda(false))})()</script>`;
+const MENU = `<nav id="menu" aria-label="Editorias"><div class="w">${['POL', 'BRA', 'ECO', 'MUN', 'ESP', 'TEC', 'CUL', 'SAU'].map((s) => `<a href="/editoria/${ENDERECOS[s]}">${EDITORIAS[s]}</a>`).join('')}<a class="fim" href="/busca">Buscar</a></div></nav>${ABRE_MENU}`;
 export const CASA = { 'quem-somos': 'Quem somos', autores: 'Autores', contato: 'Contato', correcoes: 'Correções' };
 const PE = `<footer class="pe">${Object.entries(CASA).map(([u, n]) => `<a href="/${u}">${n}</a>`).join('')}<a href="/rss.xml">RSS</a><p>${NOME} · Idealis</p></footer>`;
 
@@ -32,7 +39,7 @@ ${extra}<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="pr
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/estilo.css"><link rel="stylesheet" href="/pagina.css">
 </head><body>${faixa}
-<header><div class="so"><a href="/" aria-label="Página inicial"><img src="/marca-idealis.png" alt="Idealis" width="183" height="30"><img class="nnr" src="/marca-nnr.png" alt="${NOME}" width="56" height="56"></a></div></header>
+<header><div class="so">${BOTAO_MENU}<a href="/" aria-label="Página inicial"><img src="/marca-idealis.png" alt="Idealis" width="183" height="30"><img class="nnr" src="/marca-nnr.png" alt="${NOME}" width="56" height="56"></a></div></header>
 ${MENU}
 <main class="so pag">${corpo}</main>
 ${PE}
@@ -56,7 +63,7 @@ const anuncio = (vez) => { const [nome, pc, l, a, cel, ac, alt] = ANUNCIOS[vez %
   return `<aside class="ad-rola" aria-label="Publicidade"><small>Publicidade</small><a href="https://idealiscomunicacao.com.br/?utm_source=noticianasredes&amp;utm_medium=anuncio&amp;utm_campaign=rolagem-${nome}" target="_blank" rel="sponsored noopener"><picture><source media="(max-width:960px)" width="1080" height="${ac}" srcset="/img/${cel}.jpg"><img src="/img/${pc}.jpg" alt="${e(alt)}" width="${l}" height="${a}" loading="lazy"></picture></a></aside>`; };
 
 /** A lista que segue na capa: o que ainda não apareceu nela, com um anúncio a cada quatro notícias. */
-const NA_TELA = ['manchete', 'destaque', 'mais_noticias', 'editorias'];
+const NA_TELA = ['manchete', 'destaque', 'mais_noticias', 'editorias', 'debate'];
 const POR_VEZ = 12;
 export function seguintes(p, dados, apos) {
   const usados = new Set(NA_TELA.flatMap((b) => (dados[b] ?? []).map((m) => m.slug)));
@@ -77,6 +84,18 @@ const texto = (t) => String(t ?? '').split(/\n\s*\n/).map((b) => b.trim()).filte
   return resto.length && primeira.length <= 70 && !/[.!?:;"”]$/.test(primeira) ? `<h2>${e(primeira)}</h2><p>${e(resto.join('\n'))}</p>` : `<p>${e(b)}</p>`;
 }).join('');
 
+/** A caixa do voto, igual na capa e na página do debate. */
+const PERGUNTA = (texto = '') => `<div class="pergunta"><span class="olho">Sua opinião</span><h3>${e(texto)}</h3><div role="group" aria-label="Seu voto"><button type="button" data-v="f"><svg viewBox="0 0 24 24"><path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3zm0 0 4-8a2.5 2.5 0 0 1 2.5 2.5V9h5.2a2 2 0 0 1 2 2.4l-1.4 7a2 2 0 0 1-2 1.6H7"/></svg>Sou a favor</button><button type="button" data-v="c"><svg viewBox="0 0 24 24"><path transform="rotate(180 12 12)" d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3zm0 0 4-8a2.5 2.5 0 0 1 2.5 2.5V9h5.2a2 2 0 0 1 2 2.4l-1.4 7a2 2 0 0 1-2 1.6H7"/></svg>Sou contra</button></div><footer><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><p aria-live="polite">Vote para ver o que os leitores acham.</p><small hidden></small></footer></div>`;
+/** A página do debate: a pergunta, o que está em discussão e as falas dos dois lados, com o caminho até cada uma. */
+function debate(m) {
+  const x = m.extras ?? {}, dia = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d ?? '') ? ` · ${d.split('-').reverse().join('/')}` : '');
+  const lado = (l, nome, falas) => `<div class="${l === 'f' ? 'pro' : 'con'}"><h2>${nome} <b data-num="${l}"></b></h2>${(falas ?? []).map((f) => `<blockquote><p>“${e(f.fala)}”</p><cite><strong>${e(f.quem)}</strong>${f.cargo ? `, ${e(f.cargo)}` : ''}${dia(f.data)}${/^https:\/\//.test(f.fonte ?? '') ? ` · <a href="${e(f.fonte)}" target="_blank" rel="noopener nofollow">ver a fala</a>` : ''}</cite></blockquote>`).join('')}</div>`;
+  return `${PERGUNTA(x.pergunta ?? m.titulo)}<div class="pl"><i class="f" data-barra="f"></i><i class="c" data-barra="c"></i></div>
+<div class="texto"><h2>O que está em discussão</h2>${texto(m.texto)}</div>
+<div class="lados">${lado('f', 'A favor', x.a_favor)}${lado('c', 'Contra', x.contra)}</div>
+${x.sem_posicao ? `<div class="texto"><h2>Divididos ou sem posição</h2><p>${e(x.sem_posicao)}</p></div>` : ''}`;
+}
+
 export function materia(site, m, outras, { fotos, videos, versao }) {
   const caminho = `/materia/${m.slug}`, url = site + caminho, titulo = m.titulo_original ?? m.titulo;
   const img = noTamanho(m.foto, 960, fotos), grande = noTamanho(m.foto, 1600, fotos);
@@ -91,19 +110,19 @@ export function materia(site, m, outras, { fotos, videos, versao }) {
     author: { '@type': autor.startsWith('Redação') ? 'Organization' : 'Person', name: autor, url: `${site}/autores` }, publisher: { '@type': 'NewsMediaOrganization', name: NOME, url: site, logo: { '@type': 'ImageObject', url: `${site}/icone.png` }, correctionsPolicy: `${site}/correcoes` } };
   const partilha = (origem) => `${url}?utm_source=${origem}`;
   const cod = encodeURIComponent;
-  const corpo = `<article data-slug="${e(m.slug)}">
-<div class="cat">${m.tipo === 'anunciante' ? 'Conteúdo de anunciante' : EDITORIAS[m.editoria] ? `<a href="/editoria/${ENDERECOS[m.editoria]}">${EDITORIAS[m.editoria]}</a>` : ''}</div>
+  const corpo = `<article data-slug="${e(m.slug)}"${m.tipo === 'debate' ? ` data-debate="${e(m.slug)}"` : ''}>
+<div class="cat">${m.tipo === 'anunciante' ? 'Conteúdo de anunciante' : m.tipo === 'debate' ? 'Em debate' : EDITORIAS[m.editoria] ? `<a href="/editoria/${ENDERECOS[m.editoria]}">${EDITORIAS[m.editoria]}</a>` : ''}</div>
 <h1>${e(titulo)}</h1>
 ${m.linha ? `<p class="linha">${e(m.linha)}</p>` : ''}
 <p class="assina">${m.em_atualizacao ? '<span class="andamento">Em atualização</span>' : ''}<span>${e(autor)}</span><time datetime="${e(m.publicado_em)}">${data(m.publicado_em)}</time>${mudou ? `<span>Atualizada em ${data(m.atualizada_em)}</span>` : ''}</p>
 ${filme ? `<figure><video src="${e(filme)}" controls playsinline preload="metadata"${img ? ` poster="${e(img)}"` : ''}></video>${m.extras?.apresentadora_virtual ? '<figcaption>Apresentador virtual, gerado por inteligência artificial</figcaption>' : ''}</figure>`
     : img ? `<figure><img src="${e(img)}"${grande !== img ? ` srcset="${e(noTamanho(m.foto, 480, fotos))} 480w, ${e(img)} 960w, ${e(grande)} 1600w" sizes="(max-width:792px) calc(100vw - 32px), 760px"` : ''} alt="${e(titulo)}" fetchpriority="high">${m.credito ? `<figcaption>${m.foto_origem === 'ia' ? '' : 'Foto: '}${e(m.credito)}</figcaption>` : ''}</figure>` : ''}
-<div class="texto">${texto(m.texto) || (demo ? '<p>Matéria de demonstração, sem texto.</p>' : '')}</div>
+${m.tipo === 'debate' ? debate(m) : ''}<div class="texto">${(m.tipo === 'debate' ? ' ' : texto(m.texto)) || (demo ? '<p>Matéria de demonstração, sem texto.</p>' : '')}</div>
 ${m.correcao ? `<p class="correcao"><b>Correção:</b> ${e(m.correcao)}</p>` : ''}
 ${demo ? '' : `<div class="partilha" role="group" aria-label="Compartilhar"><a class="zap" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text=${cod(`${titulo}\n${partilha('whatsapp')}`)}">WhatsApp</a><a target="_blank" rel="noopener" href="https://t.me/share/url?url=${cod(partilha('telegram'))}&amp;text=${cod(titulo)}">Telegram</a><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${cod(partilha('facebook'))}">Facebook</a><a target="_blank" rel="noopener" href="https://x.com/intent/post?url=${cod(partilha('x'))}&amp;text=${cod(titulo)}">X</a><button type="button" data-copiar="${e(url)}">Copiar link</button><button type="button" hidden data-enviar="${e(url)}">Mais opções</button></div>`}
 </article>
 ${outras.length ? `<section class="mais"><h2>Leia também</h2>${cartoes(outras, fotos)}</section>` : ''}
-<script src="/partilha.js" defer></script>`;
+<script src="/partilha.js" defer></script>${m.tipo === 'debate' ? '<script src="/debate.js" defer></script>' : ''}`;
   return pagina({ site, caminho, titulo, descricao, imagem, tipo: 'article', indexa: !!m.buscadores, corpo, faixa: demo ? '<div class="demo">Demonstração do Idealis News · conteúdo ilustrativo, não é notícia</div>' : '',
     extra: `<meta property="article:published_time" content="${e(m.publicado_em)}"><meta property="article:modified_time" content="${e(m.atualizada_em ?? m.publicado_em)}"><meta property="article:section" content="${e(EDITORIAS[m.editoria] ?? '')}">\n${demo ? '' : `<script type="application/ld+json">${json(ld)}</script>\n`}` });
 }
@@ -113,7 +132,7 @@ export function capa(modelo, dados, p, fotos) {
   let h = modelo;
   if (p.buscadores) h = h.replace(/<!--demo-->[\s\S]*?<!--\/demo-->/g, '').replace('content="noindex,nofollow"', 'content="index,follow,max-image-preview:large"');
   const ultimas = seguintes(p, dados);
-  return h.replace('</head>', () => '<link rel="stylesheet" href="/pagina.css"><link rel="alternate" type="application/rss+xml" title="Notícia Nas Redes" href="/rss.xml"></head>')
+  return h.replace('<!--botao-menu-->', () => BOTAO_MENU).replace('<!--menu-->', () => MENU).replace('<!--pergunta-->', () => PERGUNTA()).replace('</head>', () => '<link rel="stylesheet" href="/pagina.css"><link rel="alternate" type="application/rss+xml" title="Notícia Nas Redes" href="/rss.xml"></head>')
     .replace('<!--ultimas-->', () => (ultimas.length ? `<section class="feed ultimas"><h2>Últimas notícias</h2>${trecho(ultimas, fotos)}</section>` : ''))
     .replace('<!--pe-->', () => PE)
     .replace('<script src="/dados.js">', () => `<script>window.CAPA=${json(dados)}</script>\n<script src="/dados.js">`);

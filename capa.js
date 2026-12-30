@@ -101,28 +101,21 @@
   function preencherDebate(m) {
     const caixa = $('.debate');
     mostrar(caixa, m);
-    if (!m || !caixa) return;
+    if (!m) return;
     const x = m.extras ?? {};
     foto($('.nota', caixa), m);
     titulo($('.nota h3', caixa), m);
     $('.pergunta h3', caixa).textContent = x.pergunta ?? m.titulo;
-    mostrar($('.pergunta footer small', caixa), m.demonstracao);
-    for (const [seletor, chave, placar] of [['.lado-f', 'a_favor', x.placar_ilustrativo?.a_favor], ['.lado-c', 'contra', x.placar_ilustrativo?.contra]]) {
+    for (const [seletor, chave] of [['.lado-f', 'a_favor'], ['.lado-c', 'contra']]) {
       const lado = $(seletor, caixa), fala = x[chave]?.[0];
       mostrar(lado, fala);
       if (!fala) continue;
       $('q', lado).textContent = fala.fala;
-      const [nome, ...resto] = String(fala.quem).split(', ');
-      const cite = $('cite', lado);
-      if ($('strong', cite).textContent !== nome) $('.ini', lado).textContent = nome.split(' ').map((p) => p[0]).slice(0, 2).join('');
-      cite.replaceChildren(el('strong', { textContent: nome }), resto.join(', '));
-      const num = $('.num', lado);
-      mostrar(num, placar != null); mostrar($('.medidor', lado), placar != null);
-      if (placar != null) { num.dataset.p = placar; $('.medidor i', lado).style.setProperty('--w', `${placar}%`); }
+      $('.ini', lado).textContent = String(fala.quem ?? '').split(' ').filter((p) => /^\p{Lu}/u.test(p)).map((p) => p[0]).slice(0, 2).join('');
+      $('cite', lado).replaceChildren(el('strong', { textContent: fala.quem ?? '' }), fala.cargo ?? '');
     }
-    // A matéria de demonstração abre o quadro ilustrativo da própria página; a real abre a matéria.
-    if (!m.demonstracao) $$('.temas article', caixa).forEach((a) => { a.onclick = () => { if (!previa) location.href = endereco(m); }; a.onkeydown = (e) => { if (e.key === 'Enter') a.onclick(); }; });
-    else if (previa) $$('.temas article', caixa).forEach((a) => { a.onclick = null; a.onkeydown = null; });
+    $$('.temas article', caixa).forEach((a) => clicar(a, m));
+    ligarDebate(caixa, m.slug, previa);
   }
 
   function preencherNoticias(itens) {
