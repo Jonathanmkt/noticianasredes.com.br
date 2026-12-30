@@ -1,6 +1,13 @@
 # noticianasredes.com.br
 
-Portal publicado pelo GitHub Pages. A capa (`capa.js`) e as materias (`materia.html`) vem do banco da redacao (`dados.js`);
-o painel usa a capa com `?previa=1` para mostrar o rascunho.
-O conteudo e os anuncios sao ilustrativos; a pagina pede para nao ser indexada.
-O clima da cidade do leitor e os indices de economia (`indicadores.js`) sao lidos direto das fontes quando a pagina abre; nada passa pelo banco.
+Portal Notícia Nas Redes. Servidor Node sem framework (única dependência: `sharp`), na VPS em `/opt/portal`.
+
+- `index.html`, `capa.js`, `indicadores.js`: a capa. `?previa=1` mostra o rascunho enviado pelo painel da redação.
+- `servidor/server.mjs`: rotas, fotos no tamanho certo, prévia do link, vídeos, contagem de leitura.
+- `servidor/paginas.mjs`: matéria, editorias, busca, páginas da casa, mapa do site e RSS.
+- Entre `<!--demo-->` e `<!--/demo-->` fica o que some quando o portal abre aos buscadores.
+
+**No computador:** `npm i` e `node servidor/local.mjs` (porta 5500).
+
+**Publicar:** push na `main`. O servidor confere a cada minuto, testa se o código abre e troca sem sair do ar
+(`servidor/deploy/publicar.sh`, instalado à mão em `/opt/portal`). Registro em `/var/log/portal-publicar.log`.

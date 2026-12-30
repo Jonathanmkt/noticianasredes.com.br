@@ -1,0 +1,82 @@
+# Portal Noticia Nas Redes. Vive na VPS em /opt/portal/stack.yml
+# Deploy: docker stack deploy -c /opt/portal/stack.yml portal
+#
+# Sem imagem propria: `node:22-alpine` com o site em bind mount de leitura (/opt/portal/site).
+# Quem poe o site ali e reinicia o servico e /opt/portal/publicar.sh, a cada minuto, quando a main muda.
+# SEGREDO_PORTAL vem de /opt/portal/.env (chmod 600), lido no `stack deploy`.
+version: '3.8'
+
+services:
+  portal:
+    image: node:22-alpine
+    command: ["node", "/app/servidor/server.mjs"]
+    user: "1000:1000"
+    read_only: true
+    cap_drop:
+      - ALL
+    networks:
+      - Singanet
+    env_file:
+      - /opt/portal/.env
+    environment:
+      - NODE_ENV=production
+      - PORT=8080
+      - CACHE_DIR=/cache
+    volumes:
+      - type: bind
+        source: /opt/portal/site
+        target: /app
+        read_only: true
+      - type: bind
+        source: /opt/portal/cache
+        target: /cache
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/saude"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+        reservations:
+          cpus: '0.05'
+          memory: 96M
+      update_config:
+        parallelism: 1
+        order: start-first
+        delay: 5s
+        monitor: 20s
+        failure_action: rollback
+      rollback_config:
+        parallelism: 1
+        order: start-first
+        failure_action: pause
+      labels:
+        - traefik.enable=true
+        - traefik.http.routers.portal.rule=Host(`noticianasredes.com.br`)
+        - traefik.http.routers.portal.entrypoints=websecure
+        - traefik.http.routers.portal.tls.certresolver=letsencryptresolver
+        - traefik.http.routers.portal.service=portal
+        - traefik.http.routers.portal.middlewares=portal-gzip
+        - traefik.http.routers.portal-www.rule=Host(`www.noticianasredes.com.br`)
+        - traefik.http.routers.portal-www.entrypoints=websecure
+        - traefik.http.routers.portal-www.tls.certresolver=letsencryptresolver
+        - traefik.http.routers.portal-www.service=portal
+        - traefik.http.routers.portal-www.middlewares=portal-sem-www
+        - traefik.http.middlewares.portal-sem-www.redirectregex.regex=^https://www\.noticianasredes\.com\.br/(.*)
+        - traefik.http.middlewares.portal-sem-www.redirectregex.replacement=https://noticianasredes.com.br/$${1}
+        - traefik.http.middlewares.portal-sem-www.redirectregex.permanent=true
+        - traefik.http.middlewares.portal-gzip.compress=true
+        - traefik.http.services.portal.loadbalancer.server.port=8080
+        - traefik.http.services.portal.loadbalancer.passHostHeader=true
+
+networks:
+  Singanet:
+    external: true

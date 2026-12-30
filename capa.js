@@ -64,7 +64,7 @@
     preencherDebate(b('debate')[0]);
     preencherNoticias(b('mais_noticias'));
 
-    const lado = $('.lado'), antes = $('.ad-lado1', lado);
+    const lado = $('.lado'), antes = $('.ad-lado1', lado) ?? $('.clima', lado);
     $$('article.ed', lado).forEach((a) => a.remove());
     mostrar($(':scope > h2', lado), b('editorias').length);
     b('editorias').forEach((m) => {
@@ -101,7 +101,7 @@
   function preencherDebate(m) {
     const caixa = $('.debate');
     mostrar(caixa, m);
-    if (!m) return;
+    if (!m || !caixa) return;
     const x = m.extras ?? {};
     foto($('.nota', caixa), m);
     titulo($('.nota h3', caixa), m);
@@ -132,7 +132,7 @@
     mostrar(botao, false);
     itens.forEach((m, i) => {
       let a;
-      if (m.tipo === 'infografico' && m.demonstracao) {
+      if (m.tipo === 'infografico' && m.demonstracao && modelos.info) {
         a = modelos.info; titulo($('h3', a), m); $('h3 a', a).onclick = (e) => e.preventDefault();
       } else {
         a = modelos.noticia.cloneNode(true);
@@ -155,6 +155,6 @@
   } else {
     // Sem o banco, não se mostra a capa de demonstração como se fosse a atual.
     const falhou = () => $('main').replaceChildren(el('p', { className: 'rodape', textContent: 'Não foi possível carregar as notícias. Atualize a página em instantes.' }));
-    chamar('capa_publica').then(preencher).catch(() => { $('.urg').style.display = 'none'; falhou(); }).finally(pronto);
+    (window.CAPA ? Promise.resolve(window.CAPA) : chamar('capa_publica')).then(preencher).catch(() => { $('.urg').style.display = 'none'; falhou(); }).finally(pronto);
   }
 })();

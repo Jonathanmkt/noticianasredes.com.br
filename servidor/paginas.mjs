@@ -1,0 +1,123 @@
+// O HTML das páginas. Todo texto que vem do banco passa por `e`.
+export const EDITORIAS = { POL: 'Política', ECO: 'Economia', BRA: 'Brasil', MUN: 'Mundo', ESP: 'Esportes', TEC: 'Tecnologia', CUL: 'Cultura', SAU: 'Saúde', EDU: 'Educação', SER: 'Serviço' };
+const ENDERECOS = { POL: 'politica', ECO: 'economia', BRA: 'brasil', MUN: 'mundo', ESP: 'esportes', TEC: 'tecnologia', CUL: 'cultura', SAU: 'saude', EDU: 'educacao', SER: 'servico' };
+export const editoriaDe = (nome) => Object.keys(ENDERECOS).find((s) => ENDERECOS[s] === nome);
+const NOME = 'Notícia Nas Redes', EMAIL = 'redacao@noticianasredes.com.br';
+const e = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+const json = (v) => JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
+const data = (d) => new Date(d).toLocaleString('pt-BR', { dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Sao_Paulo' });
+const curta = (d) => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+const noTamanho = (url, largura, fotos) => (url?.startsWith(fotos) ? `/foto/${largura}/${url.slice(fotos.length)}` : /^https:\/\//.test(url ?? '') ? url : null);
+
+const MENU = `<nav><div class="w">${['POL', 'BRA', 'ECO', 'MUN', 'ESP', 'TEC', 'CUL', 'SAU'].map((s) => `<a href="/editoria/${ENDERECOS[s]}">${EDITORIAS[s]}</a>`).join('')}<a class="fim" href="/busca">Buscar</a></div></nav>`;
+export const CASA = { 'quem-somos': 'Quem somos', autores: 'Autores', contato: 'Contato', correcoes: 'Correções' };
+const PE = `<footer class="pe">${Object.entries(CASA).map(([u, n]) => `<a href="/${u}">${n}</a>`).join('')}<a href="/rss.xml">RSS</a><p>${NOME} · Idealis</p></footer>`;
+
+function pagina({ site, caminho, titulo, descricao, imagem = '/previa.jpg', tipo = 'website', indexa = false, extra = '', corpo, faixa = '' }) {
+  const url = site + caminho;
+  return `<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>${e(titulo)}${titulo === NOME ? '' : ` · ${NOME}`}</title>
+<meta name="description" content="${e(descricao)}">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="${indexa ? 'index,follow,max-image-preview:large' : 'noindex,nofollow'}">
+<link rel="canonical" href="${e(url)}">
+<link rel="icon" type="image/png" href="/icone.png"><link rel="apple-touch-icon" href="/icone.png">
+<link rel="alternate" type="application/rss+xml" title="${NOME}" href="/rss.xml">
+<meta property="og:type" content="${tipo}"><meta property="og:site_name" content="${NOME}"><meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="${e(url)}"><meta property="og:title" content="${e(titulo)}"><meta property="og:description" content="${e(descricao)}">
+<meta property="og:image" content="${e(site + imagem)}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${e(titulo)}">
+<meta name="twitter:card" content="summary_large_image">
+${extra}<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/estilo.css"><link rel="stylesheet" href="/pagina.css">
+</head><body>${faixa}
+<header><div class="so"><a href="/" aria-label="Página inicial"><img src="/marca-idealis.png" alt="Idealis" width="183" height="30"><img class="nnr" src="/marca-nnr.png" alt="${NOME}" width="56" height="56"></a></div></header>
+${MENU}
+<main class="so pag">${corpo}</main>
+${PE}
+</body></html>`;
+}
+
+const cartoes = (itens, fotos) => `<ul class="lista">${itens.map((m) => {
+  const img = noTamanho(m.foto, 480, fotos);
+  return `<li><a href="/materia/${e(m.slug)}"><div><h3>${e(m.titulo)}</h3><small>${e(EDITORIAS[m.editoria] ?? '')} · <time datetime="${e(m.publicado_em)}">${curta(m.publicado_em)}</time></small></div>${img ? `<img src="${e(img)}" alt="" loading="lazy" width="150" height="88">` : ''}</a></li>`;
+}).join('')}</ul>`;
+
+/** Blocos separados por linha em branco; primeira linha curta e sem ponto final é intertítulo (a mesma regra do painel). */
+const texto = (t) => String(t ?? '').split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean).map((b) => {
+  const [primeira, ...resto] = b.split('\n');
+  return resto.length && primeira.length <= 70 && !/[.!?:;"”]$/.test(primeira) ? `<h2>${e(primeira)}</h2><p>${e(resto.join('\n'))}</p>` : `<p>${e(b)}</p>`;
+}).join('');
+
+export function materia(site, m, outras, { fotos, videos, versao }) {
+  const caminho = `/materia/${m.slug}`, url = site + caminho, titulo = m.titulo_original ?? m.titulo;
+  const img = noTamanho(m.foto, 960, fotos), grande = noTamanho(m.foto, 1600, fotos);
+  const imagem = m.foto?.startsWith(fotos) ? `/previa/${m.slug}.jpg?v=${versao}` : '/previa.jpg';
+  const ex = m.extras?.explica, demo = m.demonstracao;
+  const mudou = m.atualizada_em && Date.parse(m.atualizada_em) - Date.parse(m.publicado_em) > 6e4;
+  const filme = m.video?.startsWith(videos) ? `/video/${m.video.slice(videos.length)}` : null;
+  const autor = m.autor?.nome || `Redação ${NOME}`;
+  const descricao = m.linha || String(m.texto ?? '').slice(0, 155);
+  const ld = { '@context': 'https://schema.org', '@type': 'NewsArticle', mainEntityOfPage: url, headline: titulo.slice(0, 110), description: descricao, image: [site + imagem, ...(grande?.startsWith('/') ? [site + grande] : [])],
+    datePublished: m.publicado_em, dateModified: m.atualizada_em ?? m.publicado_em, articleSection: EDITORIAS[m.editoria], keywords: (m.palavras ?? []).join(', ') || undefined,
+    author: { '@type': autor.startsWith('Redação') ? 'Organization' : 'Person', name: autor, url: `${site}/autores` }, publisher: { '@type': 'NewsMediaOrganization', name: NOME, url: site, logo: { '@type': 'ImageObject', url: `${site}/icone.png` }, correctionsPolicy: `${site}/correcoes` } };
+  const partilha = (origem) => `${url}?utm_source=${origem}`;
+  const cod = encodeURIComponent;
+  const corpo = `<article data-slug="${e(m.slug)}">
+<div class="cat">${m.tipo === 'anunciante' ? 'Conteúdo de anunciante' : EDITORIAS[m.editoria] ? `<a href="/editoria/${ENDERECOS[m.editoria]}">${EDITORIAS[m.editoria]}</a>` : ''}</div>
+<h1>${e(titulo)}</h1>
+${m.linha ? `<p class="linha">${e(m.linha)}</p>` : ''}
+<p class="assina">${m.em_atualizacao ? '<span class="andamento">Em atualização</span>' : ''}<span>${e(autor)}</span><time datetime="${e(m.publicado_em)}">${data(m.publicado_em)}</time>${mudou ? `<span>Atualizada em ${data(m.atualizada_em)}</span>` : ''}</p>
+${filme ? `<figure><video src="${e(filme)}" controls playsinline preload="metadata"${img ? ` poster="${e(img)}"` : ''}></video>${m.extras?.apresentadora_virtual ? '<figcaption>Apresentador virtual, gerado por inteligência artificial</figcaption>' : ''}</figure>`
+    : img ? `<figure><img src="${e(img)}"${grande !== img ? ` srcset="${e(noTamanho(m.foto, 480, fotos))} 480w, ${e(img)} 960w, ${e(grande)} 1600w" sizes="(max-width:792px) calc(100vw - 32px), 760px"` : ''} alt="${e(titulo)}" fetchpriority="high">${m.credito ? `<figcaption>${m.foto_origem === 'ia' ? '' : 'Foto: '}${e(m.credito)}</figcaption>` : ''}</figure>` : ''}
+${ex ? `<div class="explica">${[['O que aconteceu:', ex.aconteceu], ['Por que importa:', ex.importa], ['O que muda:', ex.muda]].filter(([, t]) => t).map(([r, t]) => `<div><b>${r}</b> ${e(t)}</div>`).join('')}</div>` : ''}
+<div class="texto">${texto(m.texto) || (demo ? '<p>Matéria de demonstração, sem texto.</p>' : '')}</div>
+${m.correcao ? `<p class="correcao"><b>Correção:</b> ${e(m.correcao)}</p>` : ''}
+${demo ? '' : `<div class="partilha" role="group" aria-label="Compartilhar"><a class="zap" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text=${cod(`${titulo}\n${partilha('whatsapp')}`)}">WhatsApp</a><a target="_blank" rel="noopener" href="https://t.me/share/url?url=${cod(partilha('telegram'))}&amp;text=${cod(titulo)}">Telegram</a><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${cod(partilha('facebook'))}">Facebook</a><a target="_blank" rel="noopener" href="https://x.com/intent/post?url=${cod(partilha('x'))}&amp;text=${cod(titulo)}">X</a><button type="button" data-copiar="${e(url)}">Copiar link</button><button type="button" hidden data-enviar="${e(url)}">Mais opções</button></div>`}
+</article>
+${outras.length ? `<section class="mais"><h2>Leia também</h2>${cartoes(outras, fotos)}</section>` : ''}
+<script src="/partilha.js" defer></script>`;
+  return pagina({ site, caminho, titulo, descricao, imagem, tipo: 'article', indexa: !!m.buscadores, corpo, faixa: demo ? '<div class="demo">Demonstração do Idealis News · conteúdo ilustrativo, não é notícia</div>' : '',
+    extra: `<meta property="article:published_time" content="${e(m.publicado_em)}"><meta property="article:modified_time" content="${e(m.atualizada_em ?? m.publicado_em)}"><meta property="article:section" content="${e(EDITORIAS[m.editoria] ?? '')}">\n${demo ? '' : `<script type="application/ld+json">${json(ld)}</script>\n`}` });
+}
+
+/** A capa: o modelo com os dados dentro, sem esperar outra viagem ao banco. Aberto o portal, some o que era demonstração. */
+export function capa(modelo, dados, p) {
+  let h = modelo;
+  if (p.buscadores) h = h.replace(/<!--demo-->[\s\S]*?<!--\/demo-->/g, '').replace('content="noindex,nofollow"', 'content="index,follow,max-image-preview:large"');
+  const ultimas = p.materias.slice(0, 20);
+  return h.replace('</head>', () => '<link rel="stylesheet" href="/pagina.css"><link rel="alternate" type="application/rss+xml" title="Notícia Nas Redes" href="/rss.xml"></head>')
+    .replace('<!--ultimas-->', () => (ultimas.length ? `<section class="ultimas"><h2>Últimas notícias</h2><ul>${ultimas.map((m) => `<li><a href="/materia/${e(m.slug)}">${e(m.titulo)}</a></li>`).join('')}</ul></section>` : ''))
+    .replace('<!--pe-->', () => PE)
+    .replace('<script src="/dados.js">', () => `<script>window.CAPA=${json(dados)}</script>\n<script src="/dados.js">`);
+}
+
+export const lista = (site, caminho, nome, itens, indexa, fotos) => pagina({ site, caminho, titulo: nome, descricao: `As últimas notícias de ${nome} no ${NOME}.`, indexa: indexa && itens.length > 0, corpo: `<h1>${e(nome)}</h1>${itens.length ? cartoes(itens, fotos) : '<p class="linha">Ainda não há matérias nesta editoria.</p>'}` });
+
+export function busca(site, q, achados, fotos) {
+  return pagina({ site, caminho: '/busca', titulo: 'Busca', descricao: `Busque notícias no ${NOME}.`, corpo: `<h1>Busca</h1><form class="busca" action="/busca" role="search"><input name="q" type="search" aria-label="O que você procura" value="${e(q)}" required minlength="2" maxlength="100"><button>Buscar</button></form>${q.length > 1 ? (achados.length ? cartoes(achados, fotos) : `<p class="linha">Nada encontrado para "${e(q)}".</p>`) : ''}` });
+}
+
+export const aviso = (site, titulo, explicacao) => pagina({ site, caminho: '/', titulo, descricao: explicacao, corpo: `<h1>${e(titulo)}</h1><p class="linha">${e(explicacao)}</p><p style="margin-top:20px"><a class="btn cheio" href="/">Ir para a capa</a></p>` });
+
+const TEXTOS = {
+  'quem-somos': `<p>O ${NOME} é um portal de notícias da Idealis. Acompanhamos política, economia, Brasil, mundo, esportes, tecnologia, cultura, saúde, educação e serviço, com texto direto, feito para ler no celular.</p>
+<h2>Como trabalhamos</h2><p>Uma notícia só é publicada com a confirmação de uma fonte oficial ou de pelo menos dois veículos de imprensa. Falas aparecem entre aspas, com o nome de quem falou. Quando o assunto ainda está acontecendo, a matéria leva o aviso "Em atualização".</p>
+<h2>Imagens</h2><p>Toda foto traz o crédito. Ilustração feita por inteligência artificial é identificada como tal.</p>
+<h2>Publicidade</h2><p>Conteúdo pago leva o selo "Conteúdo de anunciante" e não se mistura com o noticiário.</p>`,
+  autores: `<p>As matérias são assinadas pela <b>Redação ${NOME}</b>, que responde pela apuração, pela edição e pelas correções. Colunas e artigos de opinião trazem o nome de quem os escreve.</p><p>Fale com a redação: <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`,
+  contato: `<p>Sugestão de pauta, pedido de correção, direito de resposta, imagem ou publicidade: escreva para <a href="mailto:${EMAIL}">${EMAIL}</a>.</p><p>No pedido de correção, mande o link da matéria e diga o que está errado.</p>`,
+};
+export function casa(site, qual, indexa, corrigidas) {
+  const corpo = qual === 'correcoes'
+    ? `<p>Erro se corrige na própria matéria, com um aviso dizendo o que mudou, e aparece nesta página. Achou um erro? Escreva para <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>${corrigidas.map((m) => `<p class="correcao"><a href="/materia/${e(m.slug)}"><b>${e(m.titulo)}</b></a><br>${e(m.correcao)}</p>`).join('') || '<p>Nenhuma correção até agora.</p>'}`
+    : TEXTOS[qual];
+  return pagina({ site, caminho: `/${qual}`, titulo: CASA[qual], descricao: `${CASA[qual]} · ${NOME}`, indexa, corpo: `<h1>${CASA[qual]}</h1><div class="texto">${corpo}</div>` });
+}
+
+export const robots = (site, aberto) => (aberto ? `User-agent: *\nAllow: /\nDisallow: /busca\nDisallow: /l\n\nSitemap: ${site}/sitemap.xml\nSitemap: ${site}/sitemap-noticias.xml\n` : 'User-agent: *\nAllow: /\n');
+const xml = (corpo) => `<?xml version="1.0" encoding="UTF-8"?>\n${corpo}`;
+export const mapa = (site, p, todas) => xml(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${p.buscadores ? [['/', p.materias[0]?.publicado_em], ...Object.values(ENDERECOS).filter((n) => p.materias.some((m) => m.editoria === editoriaDe(n))).map((n) => [`/editoria/${n}`]), ...Object.keys(CASA).map((c) => [`/${c}`]), ...todas.map(([slug, d]) => [`/materia/${slug}`, d])].map(([u, d]) => `<url><loc>${e(site + u)}</loc>${d ? `<lastmod>${e(new Date(d).toISOString())}</lastmod>` : ''}</url>`).join('') : ''}</urlset>`);
+export const mapaDeNoticias = (site, p) => xml(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">${p.buscadores ? p.materias.filter((m) => Date.now() - Date.parse(m.publicado_em) < 48 * 36e5).map((m) => `<url><loc>${e(`${site}/materia/${m.slug}`)}</loc><news:news><news:publication><news:name>${NOME}</news:name><news:language>pt</news:language></news:publication><news:publication_date>${e(m.publicado_em)}</news:publication_date><news:title>${e(m.titulo)}</news:title></news:news></url>`).join('') : ''}</urlset>`);
+export const rss = (site, p) => xml(`<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${NOME}</title><link>${site}/</link><description>Notícias do Brasil e do mundo</description><language>pt-br</language><atom:link href="${site}/rss.xml" rel="self" type="application/rss+xml"/>${p.materias.slice(0, 40).map((m) => `<item><title>${e(m.titulo)}</title><link>${e(`${site}/materia/${m.slug}`)}</link><guid isPermaLink="true">${e(`${site}/materia/${m.slug}`)}</guid><pubDate>${new Date(m.publicado_em).toUTCString()}</pubDate><category>${e(EDITORIAS[m.editoria] ?? '')}</category><description>${e(m.linha)}</description></item>`).join('')}</channel></rss>`);
