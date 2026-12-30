@@ -139,6 +139,7 @@
         foto(a, m);
         $('.cat', a).textContent = EDITORIAS[m.editoria] ?? '';
         titulo($('h3', a), m);
+        if (m.linha) $('h3', a).after(el('p', { className: 'resumo', textContent: m.linha }));
         $('time', a).textContent = haQuanto(m.publicado_em);
         clicar(a, m);
       }
@@ -147,14 +148,43 @@
     });
   }
 
+  /** A lista que segue: chega sozinha conforme a rolagem, três vezes; depois, pelo botão, para o rodapé continuar ao alcance. */
+  function seguirLista() {
+    const lista = $('.ultimas');
+    if (!lista) return;
+    if (previa) return mostrar(lista, false);
+    const horas = () => $$('article time', lista).forEach((t) => { t.textContent = haQuanto(t.dateTime); });
+    const slug = (a) => $('h3 a, h1 a, h2 a', a)?.getAttribute('href');
+    let sozinha = 3, indo = false, olho;
+    const vigiar = () => { const b = $('.continua', lista); if (b && sozinha > 0) olho.observe(b); };
+    async function mais() {
+      const botao = $('.continua', lista), itens = $$('article', lista);
+      if (indo || !botao) return;
+      indo = true; olho.disconnect(); botao.textContent = 'Carregando…';
+      try {
+        const r = await fetch(`/mais?n=${itens.length}&apos=${encodeURIComponent(itens.at(-1).dataset.chave)}`, { signal: AbortSignal.timeout(10000) });
+        if (!r.ok) throw new Error(r.status);
+        const novo = document.createElement('template'); novo.innerHTML = await r.text();
+        botao.replaceWith(novo.content); sozinha--; horas(); indo = false; vigiar();
+      } catch { indo = false; sozinha = 0; botao.textContent = 'Não carregou. Tentar de novo'; }
+    }
+    olho = new IntersectionObserver((v) => { if (v.some((x) => x.isIntersecting)) mais(); }, { rootMargin: '900px 0px' });
+    lista.addEventListener('click', (e) => { if (e.target.closest('.continua') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); mais(); } });
+    // A capa pode ter mudado entre o servidor e a tela: o que já está em cima não se repete aqui.
+    const emCima = new Set($$('.manchete, .dest, .ed, .feed:not(.ultimas) article').map(slug));
+    $$('article', lista).forEach((a) => mostrar(a, !emCima.has(slug(a))));
+    horas(); vigiar();
+  }
+
   const pronto = () => document.documentElement.classList.remove('carregando');
   if (previa) {
     addEventListener('message', (e) => { if (PAINEL.includes(e.origin) && e.data?.tipo === 'capa-previa') { preencher(e.data.capa); pronto(); } });
     mostrar($('#balao'), false);
+    seguirLista();
     parent.postMessage({ tipo: 'portal-pronto' }, '*');
   } else {
     // Sem o banco, não se mostra a capa de demonstração como se fosse a atual.
     const falhou = () => $('main').replaceChildren(el('p', { className: 'rodape', textContent: 'Não foi possível carregar as notícias. Atualize a página em instantes.' }));
-    (window.CAPA ? Promise.resolve(window.CAPA) : chamar('capa_publica')).then(preencher).catch(() => { $('.urg').style.display = 'none'; falhou(); }).finally(pronto);
+    (window.CAPA ? Promise.resolve(window.CAPA) : chamar('capa_publica')).then((c) => { preencher(c); seguirLista(); }).catch(() => { $('.urg').style.display = 'none'; falhou(); }).finally(pronto);
   }
 })();

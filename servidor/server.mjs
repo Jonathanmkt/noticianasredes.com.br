@@ -172,8 +172,14 @@ async function atender(q, r) {
   if (u.pathname === '/') {
     const capa = await ler('capa_publica');
     // Na prévia do painel a capa chega por mensagem; o resto da página é igual.
-    return html(q, r, pg.capa(modeloDaCapa, capa, p));
+    return html(q, r, pg.capa(modeloDaCapa, capa, p, FOTOS));
   }
+  // A continuação da lista da capa, pedida conforme a pessoa rola.
+  if (u.pathname === '/mais') {
+    const apos = (u.searchParams.get('apos') ?? '').slice(0, 200), desde = Math.min(1000, Math.max(0, Math.trunc(Number(u.searchParams.get('n')) || 0)));
+    return html(q, r, pg.trecho(pg.seguintes(p, await ler('capa_publica'), apos), FOTOS, desde), 200, { 'X-Robots-Tag': 'noindex' });
+  }
+  if (u.pathname === '/ultimas') return html(q, r, pg.lista(SITE, '/ultimas', 'Últimas notícias', p.materias.slice(0, 100), p.buscadores, FOTOS));
   if (a === 'editoria' && partes.length === 2) { const e = pg.editoriaDe(b); return e ? html(q, r, pg.lista(SITE, `/editoria/${b}`, pg.EDITORIAS[e], p.materias.filter((m) => m.editoria === e).slice(0, 60), p.buscadores, FOTOS)) : naoAchou(q, r); }
   const termo = (u.searchParams.get('q') ?? '').trim().slice(0, 100);
   if (u.pathname === '/busca') return html(q, r, pg.busca(SITE, termo, termo.length > 1 ? await ler('portal_busca', { p_termos: termo }, 60) : [], FOTOS));

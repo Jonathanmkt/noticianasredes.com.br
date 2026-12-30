@@ -44,6 +44,33 @@ const cartoes = (itens, fotos) => `<ul class="lista">${itens.map((m) => {
   return `<li><a href="/materia/${e(m.slug)}"><div><h3>${e(m.titulo)}</h3><small>${e(EDITORIAS[m.editoria] ?? '')} · <time datetime="${e(m.publicado_em)}">${curta(m.publicado_em)}</time></small></div>${img ? `<img src="${e(img)}" alt="" loading="lazy" width="150" height="88">` : ''}</a></li>`;
 }).join('')}</ul>`;
 
+/** Os anúncios que se alternam na rolagem: [nome, computador, largura, altura, celular, altura, descrição]. */
+const ANUNCIOS = [
+  ['votos', '167a5740f8', 1400, 361, '0e0cfc8a73', 400, 'A Idealis Comunicação ajudou a eleger 4 deputados em São Paulo em 2026: 712.456 votos. Conheça.'],
+  ['imagem', '89cfebd385', 1200, 358, 'aafe809822', 800, 'O que estão falando de você agora? Escuta de redes, alertas e gestão de crise, 24 horas por dia. Idealis Comunicação.'],
+  ['mandato', 'c80f8a7611', 1200, 381, '4265009c3a', 800, 'Mandato bom precisa ser visto. Prestação de contas, vídeos e redes, com a Idealis Comunicação.'],
+  ['estudio', '50a6bb699a', 1200, 381, '97a37d830f', 800, 'Estúdio próprio, pronto para a sua ideia. Um espaço da Idealis para diversas finalidades, na Vila Mariana, em São Paulo.'],
+  ['servicos', 'b97d8061d7', 1200, 381, 'f4afd68e8e', 1080, 'Da estratégia ao corte final, tudo dentro de casa. Fale com a Idealis Comunicação.'],
+];
+const anuncio = (vez) => { const [nome, pc, l, a, cel, ac, alt] = ANUNCIOS[vez % ANUNCIOS.length];
+  return `<aside class="ad-rola" aria-label="Publicidade"><small>Publicidade</small><a href="https://idealiscomunicacao.com.br/?utm_source=noticianasredes&amp;utm_medium=anuncio&amp;utm_campaign=rolagem-${nome}" target="_blank" rel="sponsored noopener"><picture><source media="(max-width:960px)" width="1080" height="${ac}" srcset="/img/${cel}.jpg"><img src="/img/${pc}.jpg" alt="${e(alt)}" width="${l}" height="${a}" loading="lazy"></picture></a></aside>`; };
+
+/** A lista que segue na capa: o que ainda não apareceu nela, com um anúncio a cada quatro notícias. */
+const NA_TELA = ['manchete', 'destaque', 'mais_noticias', 'editorias'];
+const POR_VEZ = 12;
+export function seguintes(p, dados, apos) {
+  const usados = new Set(NA_TELA.flatMap((b) => (dados[b] ?? []).map((m) => m.slug)));
+  const chave = (m) => `${new Date(m.publicado_em).toISOString()} ${m.slug}`;
+  return p.materias.filter((m) => !usados.has(m.slug)).map((m) => [chave(m), m]).filter(([c]) => !apos || c < apos).sort(([a], [b]) => (a < b ? 1 : -1)).slice(0, POR_VEZ + 1);
+}
+export function trecho(itens, fotos, desde = 0) {
+  const sobra = itens.length > POR_VEZ, mostra = itens.slice(0, POR_VEZ);
+  return mostra.map(([c, m], i) => {
+    const img = noTamanho(m.foto, 480, fotos), n = desde + i + 1, url = `/materia/${e(m.slug)}`;
+    return `<article data-chave="${e(c)}">${img ? `<a class="quadro" href="${url}" tabindex="-1" aria-hidden="true"><img src="${e(img)}" alt="" loading="lazy" width="250" height="150"></a>` : ''}<div><div class="cat">${e(EDITORIAS[m.editoria] ?? '')}</div><h3><a href="${url}">${e(m.titulo)}</a></h3>${m.linha ? `<p class="resumo">${e(m.linha)}</p>` : ''}<time datetime="${e(m.publicado_em)}">${curta(m.publicado_em)}</time></div></article>${n % 4 === 3 && (sobra || i < mostra.length - 1) ? anuncio((n - 3) / 4) : ''}`;
+  }).join('') + (sobra ? '<a class="continua" href="/ultimas">Mostrar mais notícias</a>' : '');
+}
+
 /** Blocos separados por linha em branco; primeira linha curta e sem ponto final é intertítulo (a mesma regra do painel). */
 const texto = (t) => String(t ?? '').split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean).map((b) => {
   const [primeira, ...resto] = b.split('\n');
@@ -82,12 +109,12 @@ ${outras.length ? `<section class="mais"><h2>Leia também</h2>${cartoes(outras, 
 }
 
 /** A capa: o modelo com os dados dentro, sem esperar outra viagem ao banco. Aberto o portal, some o que era demonstração. */
-export function capa(modelo, dados, p) {
+export function capa(modelo, dados, p, fotos) {
   let h = modelo;
   if (p.buscadores) h = h.replace(/<!--demo-->[\s\S]*?<!--\/demo-->/g, '').replace('content="noindex,nofollow"', 'content="index,follow,max-image-preview:large"');
-  const ultimas = p.materias.slice(0, 20);
+  const ultimas = seguintes(p, dados);
   return h.replace('</head>', () => '<link rel="stylesheet" href="/pagina.css"><link rel="alternate" type="application/rss+xml" title="Notícia Nas Redes" href="/rss.xml"></head>')
-    .replace('<!--ultimas-->', () => (ultimas.length ? `<section class="ultimas"><h2>Últimas notícias</h2><ul>${ultimas.map((m) => `<li><a href="/materia/${e(m.slug)}">${e(m.titulo)}</a></li>`).join('')}</ul></section>` : ''))
+    .replace('<!--ultimas-->', () => (ultimas.length ? `<section class="feed ultimas"><h2>Últimas notícias</h2>${trecho(ultimas, fotos)}</section>` : ''))
     .replace('<!--pe-->', () => PE)
     .replace('<script src="/dados.js">', () => `<script>window.CAPA=${json(dados)}</script>\n<script src="/dados.js">`);
 }

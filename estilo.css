@@ -104,6 +104,11 @@ nav .fim{margin-left:auto;font-weight:500;opacity:.85}
 .feed article{display:grid;grid-template-columns:250px 1fr;gap:18px;padding:18px 0;border-bottom:1px solid var(--linha)}
 .feed img{width:250px;height:150px;object-fit:cover;border-radius:8px;display:block}.feed h3{font-size:21px;line-height:1.28;margin-bottom:10px}
 .feed time{font-size:12.5px;color:var(--suave)}
+.feed .resumo{font-size:14.5px;line-height:1.5;color:var(--suave);margin:-2px 0 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.feed .quadro{display:block}.feed .quadro img{background:var(--superficie)}
+.ad-rola{margin:18px 0}.ad-rola small{display:block;font:600 10px Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8a8f96;margin-bottom:5px}.ad-rola a{display:block}.feed .ad-rola img{width:100%;height:auto;border-radius:8px}
+.continua{display:block;margin-top:22px;padding:14px;border-radius:6px;border:1px solid var(--azul);color:var(--azul);font:600 15px Inter,system-ui,sans-serif;text-align:center;text-decoration:none}.continua:hover{background:var(--azul);color:#fff}
+@media (min-width:961px){.capa>.dir{align-self:stretch}.dir>.lado{flex:1}.lado>.ad-lado2{position:sticky;top:16px}}
 .feed button{display:block;width:100%;margin-top:18px;padding:13px;border-radius:6px;border:1px solid var(--azul);background:#fff;color:var(--azul);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
 .colunistas{margin-top:36px}.colunistas>h2{font-size:22px;border-bottom:2px solid var(--azul);padding-bottom:8px;margin-bottom:18px}
 .quatro{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
@@ -221,7 +226,7 @@ main .ad-topo{margin-left:0;margin-right:0}
 .capa>*,.esq>*,.dir>*,.lado>*,.grade>*{min-width:0}
 .manchete{order:1;margin-top:20px}.dupla{order:2;margin-top:24px;display:grid;grid-template-rows:none;gap:14px}.lado>h2{order:3;margin-top:30px;font-size:22px;color:var(--texto)}.lado>.ed{order:3}
 .capa .ad-meio{order:4;margin:28px 0 0!important}.esq .video{order:5;margin-top:28px}.curtos{order:6;margin-top:32px}.capa .clima{order:7;margin-top:32px}.debate{order:8;margin-top:32px}.capa .lidas{order:9;margin-top:32px}
-.capa .ad-lado1{order:10;margin:28px auto 0!important;max-width:none!important}.feed{order:11;margin-top:32px}.capa .eco{order:12;margin-top:32px}.capa .ad-lado2{order:13;margin:28px auto 0!important;max-width:none!important}.coluna{order:14;margin-top:28px}
+.capa .ad-lado1{order:10;margin:28px auto 0!important;max-width:none!important}.feed{order:11;margin-top:32px}.capa .eco{order:12;margin-top:32px}.capa .ad-lado2{order:13;margin:28px auto 0!important;max-width:none!important}.coluna{order:14;margin-top:28px}.ultimas{order:15}
 .manchete .foto{height:auto;aspect-ratio:16/10}.manchete h1{font-size:29px}.manchete p{font-size:16px}.explica{font-size:15px}
 .cat{font-size:12px}.dest{aspect-ratio:16/10}.dest h2{font-size:22px}
 .ed{padding:16px 0}.ed h3{font-size:18px}.ed .foto{height:auto;aspect-ratio:16/9}
@@ -233,7 +238,7 @@ main .ad-topo{margin-left:0;margin-right:0}
 .pergunta footer{flex-wrap:wrap;row-gap:4px}.pergunta footer p{flex:1 1 calc(100% - 30px)}.pergunta footer small{padding-left:22px}
 .temas.um{grid-template-columns:1fr;gap:12px}.temas.um .nota{min-height:0;aspect-ratio:16/11}.temas.um q{font-size:21px;min-height:64px}.temas.um cite{font-size:13.5px}.temas.um cite strong{font-size:14.5px}.temas.um footer em{width:40px;height:40px}
 .versus{position:relative;top:auto;left:auto;transform:none;margin:-35px auto}
-.feed article{grid-template-columns:116px 1fr;gap:14px;padding:16px 0}.feed article img{width:116px;height:96px}.feed h3{font-size:17px;margin-bottom:6px}.feed .cat{font-size:11px;margin-bottom:4px}.feed time{font-size:13px}.feed button{padding:16px;font-size:15px}
+.feed article{grid-template-columns:116px 1fr;gap:14px;padding:16px 0}.feed article img{width:116px;height:96px}.feed h3{font-size:17px;margin-bottom:6px}.feed .cat{font-size:11px;margin-bottom:4px}.feed time{font-size:13px}.feed .resumo{display:none}.feed button{padding:16px;font-size:15px}
 .feed .capinha{width:116px;height:96px;padding:6px!important}.capinha em{font-size:10px;left:4px;top:4px;padding:3px 5px}
 .quatro{grid-template-columns:1fr;gap:12px}.quatro small{font-size:13px}.rodape{font-size:13px;line-height:1.5}
 #balao{width:68px;height:68px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}#balao .mascote{padding:8px}#balao::after{border-width:3px;inset:2px}
@@ -244,7 +249,7 @@ main .ad-topo{margin-left:0;margin-right:0}
 .miolo{width:auto;margin:0 16px;padding-top:16px}.tema h2{font-size:28px}.lados{grid-template-columns:1fr;gap:0}.lados cite{font-size:13.5px}.tema .pn{flex-wrap:wrap;gap:6px 16px;font-size:14px}.voto{flex-wrap:wrap}.voto button{flex:1;min-height:46px}#debate{font-size:16px}
 }
 @media (max-width:960px) and (prefers-reduced-motion:reduce){#balao strong{display:none}}
-@media (min-width:600px) and (max-width:960px){.dupla,.quatro,.temas.um{grid-template-columns:1fr 1fr}.temas.um .nota{grid-column:1/-1}.versus{position:absolute;top:auto;bottom:74px;left:50%;margin:0;transform:translateX(-50%)}.ad-topo,.capa .ad-meio,.feed .ad-lista,.capa .ad-lado1,.capa .ad-lado2{max-width:560px!important;margin-left:auto!important;margin-right:auto!important}}
+@media (min-width:600px) and (max-width:960px){.dupla,.quatro,.temas.um{grid-template-columns:1fr 1fr}.temas.um .nota{grid-column:1/-1}.versus{position:absolute;top:auto;bottom:74px;left:50%;margin:0;transform:translateX(-50%)}.ad-topo,.capa .ad-meio,.feed .ad-lista,.feed .ad-rola,.capa .ad-lado1,.capa .ad-lado2{max-width:560px!important;margin-left:auto!important;margin-right:auto!important}}
 @media (max-width:374px){.top{gap:4px}.marca{gap:6px}.marca>img{height:17px}.marca span{padding-left:6px}.marca .nnr{height:46px!important}.acoes{gap:0}.rede{width:40px}.video{grid-template-columns:96px 1fr;gap:12px;padding:14px}.play{padding:13px 12px;white-space:nowrap}}
 /*FIM-MOBILE*/
 .manchete h1 a,.dest h2 a,.video h2 a,.trilho h3 a,.nota h3 a,.feed h3 a,.ed h3 a,.coluna h3 a,.quatro h3 a,.lidas li a,.urg a{color:inherit;text-decoration:none}
