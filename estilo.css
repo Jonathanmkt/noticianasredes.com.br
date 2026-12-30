@@ -230,7 +230,7 @@ main .ad-topo{margin-left:0;margin-right:0}
 .capa{display:flex;flex-direction:column;gap:0;align-items:stretch}.esq,.dir,.lado,.grade{display:contents}
 .capa>*,.esq>*,.dir>*,.lado>*,.grade>*{min-width:0}
 .manchete{order:1;margin-top:20px}.dupla{order:2;margin-top:24px;display:grid;grid-template-rows:none;gap:14px}.lado>h2{order:3;margin-top:30px;font-size:22px;color:var(--texto)}.lado>.ed{order:3}
-.capa .ad-meio{order:4;margin:28px 0 0!important}.esq .video{order:5;margin-top:28px}.curtos{order:6;margin-top:32px}.capa .clima{order:7;margin-top:32px}.debate{order:8;margin-top:32px}.capa .lidas{order:9;margin-top:32px}
+.capa .ad-meio{order:4;margin:28px 0 0!important}.esq .video{order:5;margin-top:28px}.curtos{order:6;margin-top:32px}.capa .clima{order:7;margin-top:32px}.debate{order:2;margin-top:32px}.capa .lidas{order:9;margin-top:32px}
 .capa .ad-lado1{order:10;margin:28px auto 0!important;max-width:none!important}.feed{order:11;margin-top:32px}.capa .eco{order:12;margin-top:32px}.capa .ad-lado2{order:13;margin:28px auto 0!important;max-width:none!important}.coluna{order:14;margin-top:28px}.ultimas{order:15}
 .manchete .foto{height:auto;aspect-ratio:16/10}.manchete h1{font-size:29px}.manchete p{font-size:16px}.explica{font-size:15px}
 .cat{font-size:12px}.dest{aspect-ratio:16/10}.dest h2{font-size:22px}
