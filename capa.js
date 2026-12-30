@@ -113,7 +113,9 @@
       mostrar(lado, fala);
       if (!fala) continue;
       $('q', lado).textContent = fala.fala;
-      $('.ini', lado).textContent = String(fala.quem ?? '').split(' ').filter((p) => /^\p{Lu}/u.test(p)).map((p) => p[0]).slice(0, 2).join('');
+      const rosto = imagem(fala.foto, '', 480);
+      if (rosto) { $('.ini', lado).classList.add('rosto'); $('.ini', lado).replaceChildren(rosto); }
+      else $('.ini', lado).textContent = String(fala.quem ?? '').split(' ').filter((p) => /^\p{Lu}/u.test(p)).map((p) => p[0]).slice(0, 2).join('');
       $('cite', lado).replaceChildren(el('strong', { textContent: fala.quem ?? '' }), fala.cargo ?? '');
     }
     $$('.temas article', caixa).forEach((a) => clicar(a, m));
@@ -180,6 +182,10 @@
   } else {
     // Sem o banco, não se mostra a capa de demonstração como se fosse a atual.
     const falhou = () => $('main').replaceChildren(el('p', { className: 'rodape', textContent: 'Não foi possível carregar as notícias. Atualize a página em instantes.' }));
-    (window.CAPA ? Promise.resolve(window.CAPA) : chamar('capa_publica')).then((c) => { preencher(c); seguirLista(); }).catch(() => { $('.urg').style.display = 'none'; falhou(); }).finally(pronto);
+    (window.CAPA ? Promise.resolve(window.CAPA) : chamar('capa_publica')).then((c) => {
+      preencher(c); seguirLista();
+      const v = window.VIDEO, curtos = c.videos_curtos ?? [];
+      if (v) window.abrirVideo?.(curtos.some((m) => m.slug === v.slug) ? curtos : [v, ...curtos], v.slug, true);
+    }).catch(() => { $('.urg').style.display = 'none'; falhou(); }).finally(pronto);
   }
 })();

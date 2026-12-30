@@ -215,6 +215,14 @@ async function atender(q, r) {
     // Na prévia do painel a capa chega por mensagem; o resto da página é igual.
     return html(q, r, pg.capa(modeloDaCapa, capa, p, FOTOS));
   }
+  // O link que abre direto o vídeo.
+  if (a === 'v' && partes.length === 2 && /^[a-z0-9-]{1,140}$/.test(b)) {
+    const m = await ler('materia_publica', { p_slug: b }, 15);
+    if (!m) return naoAchou(q, r);
+    if (!m.video?.startsWith(VIDEOS)) return ir(r, `/materia/${b}`);
+    const capa = await comFilmes(await ler('capa_publica'));
+    return html(q, r, pg.capaComVideo(pg.capa(modeloDaCapa, capa, p, FOTOS), SITE, { ...m, slug: b, filme: `/video/${m.video.slice(VIDEOS.length)}` }, m.foto ? hash(m.foto).slice(0, 8) : 'n'));
+  }
   // A continuação da lista da capa, pedida conforme a pessoa rola.
   if (u.pathname === '/mais') {
     const apos = (u.searchParams.get('apos') ?? '').slice(0, 200), desde = Math.min(1000, Math.max(0, Math.trunc(Number(u.searchParams.get('n')) || 0)));

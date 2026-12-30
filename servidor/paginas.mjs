@@ -87,13 +87,14 @@ const texto = (t) => String(t ?? '').split(/\n\s*\n/).map((b) => b.trim()).filte
 /** A caixa do voto, igual na capa e na página do debate. */
 const PERGUNTA = (texto = '') => `<div class="pergunta"><span class="olho">Sua opinião</span><h3>${e(texto)}</h3><div role="group" aria-label="Seu voto"><button type="button" data-v="f"><svg viewBox="0 0 24 24"><path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3zm0 0 4-8a2.5 2.5 0 0 1 2.5 2.5V9h5.2a2 2 0 0 1 2 2.4l-1.4 7a2 2 0 0 1-2 1.6H7"/></svg>Sou a favor</button><button type="button" data-v="c"><svg viewBox="0 0 24 24"><path transform="rotate(180 12 12)" d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3zm0 0 4-8a2.5 2.5 0 0 1 2.5 2.5V9h5.2a2 2 0 0 1 2 2.4l-1.4 7a2 2 0 0 1-2 1.6H7"/></svg>Sou contra</button></div><footer><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><p aria-live="polite">Vote para ver o que os leitores acham.</p><small hidden></small></footer></div>`;
 /** A página do debate: a pergunta, o que está em discussão e as falas dos dois lados, com o caminho até cada uma. */
-function debate(m) {
+function debate(m, fotos) {
   const x = m.extras ?? {}, dia = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d ?? '') ? ` · ${d.split('-').reverse().join('/')}` : '');
-  const lado = (l, nome, falas) => `<div class="${l === 'f' ? 'pro' : 'con'}"><h2>${nome} <b data-num="${l}"></b></h2>${(falas ?? []).map((f) => `<blockquote><p>“${e(f.fala)}”</p><cite><strong>${e(f.quem)}</strong>${f.cargo ? `, ${e(f.cargo)}` : ''}${dia(f.data)}${/^https:\/\//.test(f.fonte ?? '') ? ` · <a href="${e(f.fonte)}" target="_blank" rel="noopener nofollow">ver a fala</a>` : ''}</cite></blockquote>`).join('')}</div>`;
+  const creditos = [...new Set([...(x.a_favor ?? []), ...(x.contra ?? [])].filter((f) => f.foto && f.foto_credito).map((f) => `${f.quem}, ${f.foto_credito}`))];
+  const lado = (l, nome, falas) => `<div class="${l === 'f' ? 'pro' : 'con'}"><h2>${nome} <b data-num="${l}"></b></h2>${(falas ?? []).map((f) => `<blockquote><p>“${e(f.fala)}”</p>${f.foto?.startsWith(fotos) ? `<img class="rosto" src="${e(noTamanho(f.foto, 480, fotos))}" alt="" width="56" height="56" loading="lazy">` : ''}<cite><strong>${e(f.quem)}</strong>${f.cargo ? `, ${e(f.cargo)}` : ''}${dia(f.data)}${/^https:\/\//.test(f.fonte ?? '') ? ` · <a href="${e(f.fonte)}" target="_blank" rel="noopener nofollow">ver a fala</a>` : ''}</cite></blockquote>`).join('')}</div>`;
   return `${PERGUNTA(x.pergunta ?? m.titulo)}<div class="pl"><i class="f" data-barra="f"></i><i class="c" data-barra="c"></i></div>
 <div class="texto"><h2>O que está em discussão</h2>${texto(m.texto)}</div>
 <div class="lados">${lado('f', 'A favor', x.a_favor)}${lado('c', 'Contra', x.contra)}</div>
-${x.sem_posicao ? `<div class="texto"><h2>Divididos ou sem posição</h2><p>${e(x.sem_posicao)}</p></div>` : ''}`;
+${x.sem_posicao ? `<div class="texto"><h2>Divididos ou sem posição</h2><p>${e(x.sem_posicao)}</p></div>` : ''}${creditos.length ? `<p class="fotos-de">Fotos: ${creditos.map(e).join('; ')}.</p>` : ''}`;
 }
 
 export function materia(site, m, outras, { fotos, videos, versao }) {
@@ -115,9 +116,9 @@ export function materia(site, m, outras, { fotos, videos, versao }) {
 <h1>${e(titulo)}</h1>
 ${m.linha ? `<p class="linha">${e(m.linha)}</p>` : ''}
 <p class="assina">${m.em_atualizacao ? '<span class="andamento">Em atualização</span>' : ''}<span>${e(autor)}</span><time datetime="${e(m.publicado_em)}">${data(m.publicado_em)}</time>${mudou ? `<span>Atualizada em ${data(m.atualizada_em)}</span>` : ''}</p>
-${filme ? `<figure class="filme${m.tipo === 'video_curto' ? ' em-pe' : ''}"><div><video src="${e(filme)}" controls playsinline preload="metadata"${img ? ` poster="${e(img)}"` : ''}></video><button type="button" class="ligar-som" hidden>Ligar o som</button></div>${m.extras?.apresentadora_virtual ? '<figcaption>Apresentador virtual, gerado por inteligência artificial</figcaption>' : ''}</figure>`
+${filme ? `<figure class="filme${m.tipo === 'video_curto' ? ' em-pe' : ''}"><div><video src="${e(filme)}" controls playsinline preload="metadata"${img ? ` poster="${e(img)}"` : ''}></video><button type="button" class="ligar-som" hidden>Ligar o som</button></div></figure>`
     : img ? `<figure><img src="${e(img)}"${grande !== img ? ` srcset="${e(noTamanho(m.foto, 480, fotos))} 480w, ${e(img)} 960w, ${e(grande)} 1600w" sizes="(max-width:792px) calc(100vw - 32px), 760px"` : ''} alt="${e(titulo)}" fetchpriority="high">${m.credito ? `<figcaption>${m.foto_origem === 'ia' ? '' : 'Foto: '}${e(m.credito)}</figcaption>` : ''}</figure>` : ''}
-${m.tipo === 'debate' ? debate(m) : ''}<div class="texto">${(m.tipo === 'debate' ? ' ' : texto(m.texto)) || (demo ? '<p>Matéria de demonstração, sem texto.</p>' : '')}</div>
+${m.tipo === 'debate' ? debate(m, fotos) : ''}<div class="texto">${(m.tipo === 'debate' ? ' ' : texto(m.texto)) || (demo ? '<p>Matéria de demonstração, sem texto.</p>' : '')}</div>
 ${m.correcao ? `<p class="correcao"><b>Correção:</b> ${e(m.correcao)}</p>` : ''}
 ${demo ? '' : `<div class="partilha" role="group" aria-label="Compartilhar"><a class="zap" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text=${cod(`${titulo}\n${partilha('whatsapp')}`)}">WhatsApp</a><a target="_blank" rel="noopener" href="https://t.me/share/url?url=${cod(partilha('telegram'))}&amp;text=${cod(titulo)}">Telegram</a><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${cod(partilha('facebook'))}">Facebook</a><a target="_blank" rel="noopener" href="https://x.com/intent/post?url=${cod(partilha('x'))}&amp;text=${cod(titulo)}">X</a><button type="button" data-copiar="${e(url)}">Copiar link</button><button type="button" hidden data-enviar="${e(url)}">Mais opções</button></div>`}
 </article>
@@ -136,6 +137,16 @@ export function capa(modelo, dados, p, fotos) {
     .replace('<!--ultimas-->', () => (ultimas.length ? `<section class="feed ultimas"><h2>Últimas notícias</h2>${trecho(ultimas, fotos)}</section>` : ''))
     .replace('<!--pe-->', () => PE)
     .replace('<script src="/dados.js">', () => `<script>window.CAPA=${json(dados)}</script>\n<script src="/dados.js">`);
+}
+
+/** O link de um vídeo: a capa com ele aberto por cima, e a prévia do link com o título e a foto dele. */
+export function capaComVideo(h, site, m, versao) {
+  const titulo = m.titulo_original ?? m.titulo, descricao = m.linha || titulo;
+  const meta = (nome, valor) => { h = h.replace(new RegExp(`(<meta (?:name|property)="${nome}" content=")[^"]*`), (_, antes) => antes + e(valor)); };
+  meta('description', descricao); meta('og:type', 'video.other'); meta('og:url', `${site}/v/${m.slug}`); meta('og:title', titulo); meta('og:description', descricao);
+  meta('og:image', `${site}/previa/${m.slug}.jpg?v=${versao}`); meta('og:image:alt', titulo); meta('robots', 'noindex,follow');
+  return h.replace(/<title>[^<]*/, () => `<title>${e(titulo)} · ${NOME}`).replace(/(<link rel="canonical" href=")[^"]*/, (_, antes) => `${antes}${site}/materia/${m.slug}`)
+    .replace('<script>window.CAPA=', () => `<script>window.VIDEO=${json({ slug: m.slug, titulo, foto: m.foto, filme: m.filme })}</script>\n<script>window.CAPA=`);
 }
 
 export const lista = (site, caminho, nome, itens, indexa, fotos) => pagina({ site, caminho, titulo: nome, descricao: `As últimas notícias de ${nome} no ${NOME}.`, indexa: indexa && itens.length > 0, corpo: `<h1>${e(nome)}</h1>${itens.length ? cartoes(itens, fotos) : '<p class="linha">Ainda não há matérias nesta editoria.</p>'}` });
