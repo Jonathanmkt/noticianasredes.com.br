@@ -1,4 +1,5 @@
 // O HTML das páginas. Todo texto que vem do banco passa por `e`.
+import { comInfografico } from './infografico.mjs';
 export const EDITORIAS = { POL: 'Política', ECO: 'Economia', BRA: 'Brasil', MUN: 'Mundo', ESP: 'Esportes', TEC: 'Tecnologia', CUL: 'Cultura', SAU: 'Saúde', EDU: 'Educação', SER: 'Serviço' };
 const ENDERECOS = { POL: 'politica', ECO: 'economia', BRA: 'brasil', MUN: 'mundo', ESP: 'esportes', TEC: 'tecnologia', CUL: 'cultura', SAU: 'saude', EDU: 'educacao', SER: 'servico' };
 export const editoriaDe = (nome) => Object.keys(ENDERECOS).find((s) => ENDERECOS[s] === nome);
@@ -119,7 +120,7 @@ ${m.linha ? `<p class="linha">${e(m.linha)}</p>` : ''}
 <p class="assina">${m.em_atualizacao ? '<span class="andamento">Em atualização</span>' : ''}<span>${e(autor)}</span><time datetime="${e(m.publicado_em)}">${data(m.publicado_em)}</time>${mudou ? `<span>Atualizada em ${data(m.atualizada_em)}</span>` : ''}</p>
 ${filme ? `<figure class="filme${m.tipo === 'video_curto' ? ' em-pe' : ''}"><div><video src="${e(filme)}" controls playsinline preload="metadata"${img ? ` poster="${e(img)}"` : ''}></video><button type="button" class="ligar-som" hidden>Ligar o som</button></div></figure>`
     : img ? `<figure><img src="${e(img)}"${grande !== img ? ` srcset="${e(noTamanho(m.foto, 480, fotos))} 480w, ${e(img)} 960w, ${e(grande)} 1600w" sizes="(max-width:792px) calc(100vw - 32px), 760px"` : ''} alt="${e(titulo)}" fetchpriority="high">${m.credito ? `<figcaption>${m.foto_origem === 'ia' ? '' : 'Foto: '}${e(m.credito)}</figcaption>` : ''}</figure>` : ''}
-${m.tipo === 'debate' ? debate(m, fotos) : ''}<div class="texto">${(m.tipo === 'debate' ? ' ' : texto(m.texto)) || (demo ? '<p>Matéria de demonstração, sem texto.</p>' : '')}</div>
+${m.tipo === 'debate' ? debate(m, fotos) : ''}<div class="texto">${(m.tipo === 'debate' ? ' ' : comInfografico(texto(m.texto), m.extras?.infografico, e)) || (demo ? '<p>Matéria de demonstração, sem texto.</p>' : '')}</div>
 ${m.correcao ? `<p class="correcao"><b>Correção:</b> ${e(m.correcao)}</p>` : ''}
 ${demo ? '' : `<div class="partilha" role="group" aria-label="Compartilhar"><a class="zap" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text=${cod(`${titulo}\n${partilha('whatsapp')}`)}">WhatsApp</a><a target="_blank" rel="noopener" href="https://t.me/share/url?url=${cod(partilha('telegram'))}&amp;text=${cod(titulo)}">Telegram</a><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${cod(partilha('facebook'))}">Facebook</a><a target="_blank" rel="noopener" href="https://x.com/intent/post?url=${cod(partilha('x'))}&amp;text=${cod(titulo)}">X</a><button type="button" data-copiar="${e(url)}">Copiar link</button><button type="button" hidden data-enviar="${e(url)}">Mais opções</button></div>`}
 </article>
