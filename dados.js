@@ -3,7 +3,7 @@ const BANCO = 'https://bajhksxpevkrbmywzrvm.supabase.co', CHAVE = 'sb_publishabl
 const EDITORIAS = { POL: 'Política', ECO: 'Economia', BRA: 'Brasil', MUN: 'Mundo', ESP: 'Esportes', TEC: 'Tecnologia', CUL: 'Cultura', SAU: 'Saúde', EDU: 'Educação', SER: 'Serviço' };
 const chamar = (funcao, corpo = {}) => fetch(`${BANCO}/rest/v1/rpc/${funcao}`, { method: 'POST', signal: AbortSignal.timeout(8000), headers: { apikey: CHAVE, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) })
   .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
-const endereco = (m) => `/materia/${encodeURIComponent(m.slug)}`;
+const endereco = (m) => `/${['video', 'video_curto'].includes(m.tipo) ? 'v' : 'materia'}/${encodeURIComponent(m.slug)}`;
 /** Cria um elemento; texto entra sempre como texto, nunca como HTML. */
 const el = (marca, props = {}, ...filhos) => { const e = Object.assign(document.createElement(marca), props); e.append(...filhos.filter(Boolean)); return e; };
 /** Foto do nosso banco passa pelo servidor do portal, no tamanho pedido; as outras vêm de onde estão. */

@@ -145,7 +145,7 @@ export function capaComVideo(h, site, m, versao) {
   const meta = (nome, valor) => { h = h.replace(new RegExp(`(<meta (?:name|property)="${nome}" content=")[^"]*`), (_, antes) => antes + e(valor)); };
   meta('description', descricao); meta('og:type', 'video.other'); meta('og:url', `${site}/v/${m.slug}`); meta('og:title', titulo); meta('og:description', descricao);
   meta('og:image', `${site}/previa/${m.slug}.jpg?v=${versao}`); meta('og:image:alt', titulo); meta('robots', 'noindex,follow');
-  return h.replace(/<title>[^<]*/, () => `<title>${e(titulo)} · ${NOME}`).replace(/(<link rel="canonical" href=")[^"]*/, (_, antes) => `${antes}${site}/materia/${m.slug}`)
+  return h.replace(/<title>[^<]*/, () => `<title>${e(titulo)} · ${NOME}`).replace(/(<link rel="canonical" href=")[^"]*/, (_, antes) => `${antes}${site}/v/${m.slug}`)
     .replace('<script>window.CAPA=', () => `<script>window.VIDEO=${json({ slug: m.slug, titulo, foto: m.foto, filme: m.filme })}</script>\n<script>window.CAPA=`);
 }
 

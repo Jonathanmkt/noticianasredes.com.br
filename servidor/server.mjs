@@ -205,6 +205,8 @@ async function atender(q, r) {
     const m = await ler('materia_publica', { p_slug: slug }, 15);
     if (!m) return naoAchou(q, r);
     if (a === 'previa') return m.foto?.startsWith(FOTOS) ? arquivo(q, r, await previa(m.foto), 'image/jpeg', 'public, max-age=86400') : arquivo(q, r, join(RAIZ, 'previa.jpg'), 'image/jpeg', 'public, max-age=3600');
+    // Vídeo não tem página de notícia: o endereço dele é o do próprio vídeo.
+    if (['video', 'video_curto'].includes(m.tipo) && m.video?.startsWith(VIDEOS)) return ir(r, `/v/${slug}`);
     const outras = (await publicadas()).materias.filter((x) => x.slug !== slug);
     const mesmas = outras.filter((x) => x.editoria === m.editoria);
     return html(q, r, pg.materia(SITE, { ...m, slug }, [...mesmas, ...outras.filter((x) => x.editoria !== m.editoria)].slice(0, 4), { fotos: FOTOS, videos: VIDEOS, versao: m.foto ? hash(m.foto).slice(0, 8) : 'n' }));
