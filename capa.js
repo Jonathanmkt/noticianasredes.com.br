@@ -29,9 +29,9 @@
       $('.cat', caixaMan).textContent = EDITORIAS[man.editoria] ?? '';
       titulo($('h1', caixaMan), man);
       $(':scope > p', caixaMan).textContent = man.linha ?? '';
-      const ex = man.extras?.explica, quadro = $('.explica', caixaMan);
+      const ex = man.extras?.tarja, quadro = $('.explica', caixaMan);
       mostrar(quadro, ex);
-      if (ex) quadro.replaceChildren(...[['O que aconteceu:', ex.aconteceu], ['Por que importa:', ex.importa], ['O que muda:', ex.muda]].map(([r, t]) => el('div', {}, el('b', { textContent: r }), ` ${t ?? ''}`)));
+      if (ex) quadro.replaceChildren(...ex.map(({ rotulo, texto }) => el('div', {}, el('b', { textContent: `${rotulo}:` }), ` ${texto}`)));
       clicar(caixaMan, man);
     }
 

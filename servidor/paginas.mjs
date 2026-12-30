@@ -54,7 +54,7 @@ export function materia(site, m, outras, { fotos, videos, versao }) {
   const caminho = `/materia/${m.slug}`, url = site + caminho, titulo = m.titulo_original ?? m.titulo;
   const img = noTamanho(m.foto, 960, fotos), grande = noTamanho(m.foto, 1600, fotos);
   const imagem = m.foto?.startsWith(fotos) ? `/previa/${m.slug}.jpg?v=${versao}` : '/previa.jpg';
-  const ex = m.extras?.explica, demo = m.demonstracao;
+  const demo = m.demonstracao;
   const mudou = m.atualizada_em && Date.parse(m.atualizada_em) - Date.parse(m.publicado_em) > 6e4;
   const filme = m.video?.startsWith(videos) ? `/video/${m.video.slice(videos.length)}` : null;
   const autor = m.autor?.nome || `Redação ${NOME}`;
@@ -71,7 +71,6 @@ ${m.linha ? `<p class="linha">${e(m.linha)}</p>` : ''}
 <p class="assina">${m.em_atualizacao ? '<span class="andamento">Em atualização</span>' : ''}<span>${e(autor)}</span><time datetime="${e(m.publicado_em)}">${data(m.publicado_em)}</time>${mudou ? `<span>Atualizada em ${data(m.atualizada_em)}</span>` : ''}</p>
 ${filme ? `<figure><video src="${e(filme)}" controls playsinline preload="metadata"${img ? ` poster="${e(img)}"` : ''}></video>${m.extras?.apresentadora_virtual ? '<figcaption>Apresentador virtual, gerado por inteligência artificial</figcaption>' : ''}</figure>`
     : img ? `<figure><img src="${e(img)}"${grande !== img ? ` srcset="${e(noTamanho(m.foto, 480, fotos))} 480w, ${e(img)} 960w, ${e(grande)} 1600w" sizes="(max-width:792px) calc(100vw - 32px), 760px"` : ''} alt="${e(titulo)}" fetchpriority="high">${m.credito ? `<figcaption>${m.foto_origem === 'ia' ? '' : 'Foto: '}${e(m.credito)}</figcaption>` : ''}</figure>` : ''}
-${ex ? `<div class="explica">${[['O que aconteceu:', ex.aconteceu], ['Por que importa:', ex.importa], ['O que muda:', ex.muda]].filter(([, t]) => t).map(([r, t]) => `<div><b>${r}</b> ${e(t)}</div>`).join('')}</div>` : ''}
 <div class="texto">${texto(m.texto) || (demo ? '<p>Matéria de demonstração, sem texto.</p>' : '')}</div>
 ${m.correcao ? `<p class="correcao"><b>Correção:</b> ${e(m.correcao)}</p>` : ''}
 ${demo ? '' : `<div class="partilha" role="group" aria-label="Compartilhar"><a class="zap" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text=${cod(`${titulo}\n${partilha('whatsapp')}`)}">WhatsApp</a><a target="_blank" rel="noopener" href="https://t.me/share/url?url=${cod(partilha('telegram'))}&amp;text=${cod(titulo)}">Telegram</a><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${cod(partilha('facebook'))}">Facebook</a><a target="_blank" rel="noopener" href="https://x.com/intent/post?url=${cod(partilha('x'))}&amp;text=${cod(titulo)}">X</a><button type="button" data-copiar="${e(url)}">Copiar link</button><button type="button" hidden data-enviar="${e(url)}">Mais opções</button></div>`}
