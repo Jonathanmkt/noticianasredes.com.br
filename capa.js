@@ -168,7 +168,7 @@
     olho = new IntersectionObserver((v) => { if (v.some((x) => x.isIntersecting)) mais(); }, { rootMargin: '900px 0px' });
     lista.addEventListener('click', (e) => { if (e.target.closest('.continua') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); mais(); } });
     // A capa pode ter mudado entre o servidor e a tela: o que já está em cima não se repete aqui.
-    const emCima = new Set($$('.manchete, .dest, .ed, .feed:not(.ultimas) article').map(slug));
+    const emCima = new Set($$('.manchete, .dest, .feed:not(.ultimas) article').map(slug));
     $$('article', lista).forEach((a) => mostrar(a, !emCima.has(slug(a))));
     horas(); vigiar();
   }

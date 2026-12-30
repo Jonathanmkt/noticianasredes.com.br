@@ -18,7 +18,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&r.classList.contains('menu-a
 addEventListener('pageshow',()=>muda(false));matchMedia('(min-width:961px)').addEventListener('change',()=>muda(false))})()</script>`;
 const MENU = `<nav id="menu" aria-label="Editorias"><div class="w">${['POL', 'BRA', 'ECO', 'MUN', 'ESP', 'TEC', 'CUL', 'SAU'].map((s) => `<a href="/editoria/${ENDERECOS[s]}">${EDITORIAS[s]}</a>`).join('')}<a class="fim" href="/busca">Buscar</a></div></nav>${ABRE_MENU}`;
 export const CASA = { 'quem-somos': 'Quem somos', autores: 'Autores', contato: 'Contato', correcoes: 'Correções' };
-const PE = `<footer class="pe">${Object.entries(CASA).map(([u, n]) => `<a href="/${u}">${n}</a>`).join('')}<a href="/rss.xml">RSS</a><p>${NOME} · Idealis</p></footer>`;
+// Links sem destino por enquanto: o CEO vai revisar um a um (30/12/2026). Para religar um, devolva o href="/${u}".
+const PE = `<footer class="pe">${[...Object.values(CASA), 'RSS'].map((n) => `<a role="link" aria-disabled="true">${n}</a>`).join('')}<p>${NOME} · Idealis</p></footer>`;
 
 function pagina({ site, caminho, titulo, descricao, imagem = '/previa.jpg', tipo = 'website', indexa = false, extra = '', corpo, faixa = '' }) {
   const url = site + caminho;
@@ -63,7 +64,7 @@ const anuncio = (vez) => { const [nome, pc, l, a, cel, ac, alt] = ANUNCIOS[vez %
   return `<aside class="ad-rola" aria-label="Publicidade"><small>Publicidade</small><a href="https://idealiscomunicacao.com.br/?utm_source=noticianasredes&amp;utm_medium=anuncio&amp;utm_campaign=rolagem-${nome}" target="_blank" rel="sponsored noopener"><picture><source media="(max-width:960px)" width="1080" height="${ac}" srcset="/img/${cel}.jpg"><img src="/img/${pc}.jpg" alt="${e(alt)}" width="${l}" height="${a}" loading="lazy"></picture></a></aside>`; };
 
 /** A lista que segue na capa: o que ainda não apareceu nela, com um anúncio a cada quatro notícias. */
-const NA_TELA = ['manchete', 'destaque', 'mais_noticias', 'editorias', 'debate'];
+const NA_TELA = ['manchete', 'destaque', 'mais_noticias', 'debate'];
 const POR_VEZ = 12;
 export function seguintes(p, dados, apos) {
   const usados = new Set(NA_TELA.flatMap((b) => (dados[b] ?? []).map((m) => m.slug)));
