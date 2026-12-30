@@ -103,7 +103,7 @@ export const aviso = (site, titulo, explicacao) => pagina({ site, caminho: '/', 
 const TEXTOS = {
   'quem-somos': `<p>O ${NOME} é um portal de notícias da Idealis. Acompanhamos política, economia, Brasil, mundo, esportes, tecnologia, cultura, saúde, educação e serviço, com texto direto, feito para ler no celular.</p>
 <h2>Como trabalhamos</h2><p>Uma notícia só é publicada com a confirmação de uma fonte oficial ou de pelo menos dois veículos de imprensa. Falas aparecem entre aspas, com o nome de quem falou. Quando o assunto ainda está acontecendo, a matéria leva o aviso "Em atualização".</p>
-<h2>Imagens</h2><p>Toda foto traz o crédito. Ilustração feita por inteligência artificial é identificada como tal.</p>
+<h2>Imagens</h2><p>Ilustração feita por inteligência artificial é identificada como tal.</p>
 <h2>Publicidade</h2><p>Conteúdo pago leva o selo "Conteúdo de anunciante" e não se mistura com o noticiário.</p>`,
   autores: `<p>As matérias são assinadas pela <b>Redação ${NOME}</b>, que responde pela apuração, pela edição e pelas correções. Colunas e artigos de opinião trazem o nome de quem os escreve.</p><p>Fale com a redação: <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`,
   contato: `<p>Sugestão de pauta, pedido de correção, direito de resposta, imagem ou publicidade: escreva para <a href="mailto:${EMAIL}">${EMAIL}</a>.</p><p>No pedido de correção, mande o link da matéria e diga o que está errado.</p>`,
